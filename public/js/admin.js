@@ -1,4 +1,6 @@
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 800;
+const JPEG_WEBP_QUALITY = 0.88;
 const ALLOWED_TYPES = new Set([
   "image/png",
   "image/jpeg",
@@ -6,6 +8,147 @@ const ALLOWED_TYPES = new Set([
   "image/gif",
   "image/avif",
 ]);
+const MIME_TO_EXT = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
+function normalizePastedFile(file, index = 0) {
+  const mime = file.type || "image/png";
+  const ext = MIME_TO_EXT[mime] || "png";
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const suffix = index > 0 ? `-${index + 1}` : "";
+  const hasCustomName = file.name && !/^image(\.[a-z0-9]+)?$/i.test(file.name);
+  const filename = hasCustomName ? file.name : `pasted-${stamp}${suffix}.${ext}`;
+  return new File([file], filename, {
+    type: mime,
+    lastModified: Date.now(),
+  });
+}
+
+async function decodeImage(file) {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => bitmap.close(),
+      };
+    } catch {
+      // Fall through to HTMLImageElement loader
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error(`Could not read "${file.name || "image"}" as an image.`));
+      el.src = url;
+    });
+    return {
+      source: img,
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      cleanup: () => URL.revokeObjectURL(url),
+    };
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    throw err;
+  }
+}
+
+async function resizeImageFile(file, maxDimension = MAX_IMAGE_DIMENSION) {
+  const decoded = await decodeImage(file);
+  try {
+    const { source, width, height } = decoded;
+    if (!width || !height) {
+      throw new Error(`Could not determine dimensions for "${file.name || "image"}".`);
+    }
+
+    const needsResize = width > maxDimension || height > maxDimension;
+    const needsFormatConvert = !ALLOWED_TYPES.has(file.type);
+
+    if (!needsResize && !needsFormatConvert) {
+      return {
+        file,
+        width,
+        height,
+        resized: false,
+      };
+    }
+
+    const scale = needsResize ? Math.min(maxDimension / width, maxDimension / height) : 1;
+    const targetWidth = Math.max(1, Math.round(width * scale));
+    const targetHeight = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Could not initialize image resizer.");
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, 0, 0, targetWidth, targetHeight);
+
+    const targetType =
+      file.type === "image/jpeg" || file.type === "image/webp" ? file.type : "image/png";
+    const quality =
+      targetType === "image/jpeg" || targetType === "image/webp" ? JPEG_WEBP_QUALITY : undefined;
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (result) => {
+          if (result) resolve(result);
+          else reject(new Error(`Could not resize "${file.name || "image"}".`));
+        },
+        targetType,
+        quality
+      );
+    });
+
+    const actualType = ALLOWED_TYPES.has(blob.type) ? blob.type : "image/png";
+    const ext = MIME_TO_EXT[actualType] || "png";
+    const baseName = (file.name || `screenshot-${Date.now()}`).replace(/\.[^.]+$/, "");
+    const resizedFile = new File([blob], `${baseName}.${ext}`, {
+      type: actualType,
+      lastModified: Date.now(),
+    });
+
+    return {
+      file: resizedFile,
+      width: targetWidth,
+      height: targetHeight,
+      resized: needsResize,
+    };
+  } finally {
+    decoded.cleanup();
+  }
+}
+
+function formatImageActionMessage(verb, processed) {
+  const count = processed.length;
+  const noun = count === 1 ? "screenshot" : "screenshots";
+  const resized = processed.filter((entry) => entry.resized);
+
+  if (count === 1 && resized.length === 1) {
+    return `${verb} 1 screenshot (resized to ${resized[0].width}×${resized[0].height}).`;
+  }
+  if (resized.length > 0) {
+    return `${verb} ${count} ${noun} (${resized.length} resized to fit ${MAX_IMAGE_DIMENSION}×${MAX_IMAGE_DIMENSION}).`;
+  }
+  return `${verb} ${count} ${noun}.`;
+}
 
 function slugify(input) {
   return String(input || "")
@@ -94,6 +237,7 @@ document.addEventListener("alpine:init", () => {
     stagedFiles: [],
     saving: false,
     uploadingShots: false,
+    processingShots: false,
 
     pendingDelete: null,
     deleting: false,
@@ -105,6 +249,9 @@ document.addEventListener("alpine:init", () => {
     async init() {
       setupDialogLightDismissFallback(document.querySelector(".confirm-dialog"));
       setupAriaValidationSync();
+      window.addEventListener("paste", (event) => {
+        this.onWindowPaste(event);
+      });
       await this.checkSession();
     },
 
@@ -246,42 +393,165 @@ document.addEventListener("alpine:init", () => {
       }
     },
 
-    validateFiles(files) {
+    async prepareImageFiles(files, { fromClipboard = false } = {}) {
+      const prepared = [];
       for (const file of files) {
-        if (!ALLOWED_TYPES.has(file.type)) {
+        const typeOk = fromClipboard
+          ? file.type.startsWith("image/") && file.type !== "image/svg+xml"
+          : ALLOWED_TYPES.has(file.type);
+        if (!typeOk) {
           this.flash(`Unsupported file "${file.name}". Use PNG, JPEG, WebP, GIF, or AVIF.`, "error");
-          return false;
+          return null;
         }
-        if (file.size > MAX_IMAGE_BYTES) {
-          this.flash(`"${file.name}" is larger than 4 MB.`, "error");
-          return false;
+
+        const result = await resizeImageFile(file);
+        if (result.file.size > MAX_IMAGE_BYTES) {
+          this.flash(`"${result.file.name}" is larger than 4 MB.`, "error");
+          return null;
         }
+        prepared.push(result);
       }
-      return true;
+      return prepared;
     },
 
-    onStageFiles(event) {
+    async onStageFiles(event) {
       const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      if (!this.validateFiles(files)) {
-        event.target.value = "";
-        return;
-      }
-
-      for (const file of files) {
-        this.stagedFiles.push({
-          key: `${Date.now()}-${Math.random()}`,
-          file,
-          caption: "",
-          previewUrl: URL.createObjectURL(file),
-        });
-      }
       event.target.value = "";
+      if (!files.length) return;
+      await this.stageImageFiles(files, { fromClipboard: false });
+    },
+
+    async stageImageFiles(files, { fromClipboard = false } = {}) {
+      if (!files.length || this.processingShots) return;
+      this.processingShots = true;
+      try {
+        const prepared = await this.prepareImageFiles(files, { fromClipboard });
+        if (!prepared) return;
+
+        for (const entry of prepared) {
+          this.stagedFiles.push({
+            key: `${Date.now()}-${Math.random()}`,
+            file: entry.file,
+            dimensions: `${entry.width}×${entry.height}`,
+            caption: "",
+            previewUrl: URL.createObjectURL(entry.file),
+          });
+        }
+        const verb = fromClipboard ? "Pasted" : "Added";
+        this.flash(formatImageActionMessage(verb, prepared));
+      } catch (err) {
+        this.flash(err.message || "Could not process image.", "error");
+      } finally {
+        this.processingShots = false;
+      }
     },
 
     removeStagedFile(index) {
       const [removed] = this.stagedFiles.splice(index, 1);
       if (removed) URL.revokeObjectURL(removed.previewUrl);
+    },
+
+    async handleIncomingImages(files, { fromClipboard = false } = {}) {
+      if (!files.length) return;
+      if (this.editingId) {
+        await this.uploadImageFiles(files, { fromClipboard });
+      } else {
+        await this.stageImageFiles(files, { fromClipboard });
+      }
+    },
+
+    onWindowPaste(event) {
+      if (!this.authenticated || this.checkingSession) return;
+      const dialog = document.querySelector(".confirm-dialog");
+      if (dialog && dialog.open) return;
+
+      const files = [];
+      const items = Array.from(event.clipboardData?.items || []);
+      for (const item of items) {
+        if (item.kind === "file" && item.type.startsWith("image/") && item.type !== "image/svg+xml") {
+          const file = item.getAsFile();
+          if (file) files.push(normalizePastedFile(file, files.length));
+        }
+      }
+
+      if (files.length === 0 && event.clipboardData?.files?.length) {
+        for (const file of Array.from(event.clipboardData.files)) {
+          if (file.type.startsWith("image/") && file.type !== "image/svg+xml") {
+            files.push(normalizePastedFile(file, files.length));
+          }
+        }
+      }
+
+      if (files.length === 0) return;
+
+      event.preventDefault();
+      this.handleIncomingImages(files, { fromClipboard: true });
+    },
+
+    async pasteFromClipboard() {
+      if (!this.authenticated || this.checkingSession) return;
+      if (this.editingId ? this.uploadingShots : this.processingShots) return;
+
+      if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+        this.flash("Press ⌘V / Ctrl+V to paste an image from your clipboard.", "error");
+        return;
+      }
+
+      try {
+        const clipboardItems = await navigator.clipboard.read();
+        const preferredTypes = [
+          "image/png",
+          "image/webp",
+          "image/jpeg",
+          "image/gif",
+          "image/avif",
+        ];
+        const files = [];
+
+        for (const item of clipboardItems) {
+          const imageType =
+            preferredTypes.find((type) => item.types.includes(type)) ||
+            item.types.find((type) => type.startsWith("image/") && type !== "image/svg+xml");
+          if (!imageType) continue;
+          const blob = await item.getType(imageType);
+          files.push(normalizePastedFile(new File([blob], "", { type: imageType }), files.length));
+        }
+
+        if (files.length === 0) {
+          this.flash("No image found on the clipboard.", "error");
+          return;
+        }
+
+        await this.handleIncomingImages(files, { fromClipboard: true });
+      } catch (err) {
+        if (err && err.name === "NotAllowedError") {
+          this.flash("Clipboard access was blocked. Press ⌘V / Ctrl+V to paste instead.", "error");
+        } else {
+          this.flash(err?.message || "Could not read clipboard image. Try ⌘V / Ctrl+V.", "error");
+        }
+      }
+    },
+
+    syncScreenshotsFromItem(updatedItem) {
+      const serverById = new Map(updatedItem.screenshots.map((shot) => [shot.id, shot]));
+      const preserved = [];
+      const seen = new Set();
+
+      for (const localShot of this.form.screenshots) {
+        const fresh = serverById.get(localShot.id);
+        if (fresh) {
+          preserved.push({ ...fresh, caption: localShot.caption });
+          seen.add(localShot.id);
+        }
+      }
+
+      for (const shot of updatedItem.screenshots) {
+        if (!seen.has(shot.id)) {
+          preserved.push({ ...shot });
+        }
+      }
+
+      this.form.screenshots = preserved;
     },
 
     async saveProject() {
@@ -364,36 +634,41 @@ document.addEventListener("alpine:init", () => {
 
     async uploadScreenshots(event) {
       const files = Array.from(event.target.files || []);
+      event.target.value = "";
       if (!files.length || !this.editingId) return;
-      if (!this.validateFiles(files)) {
-        event.target.value = "";
-        return;
-      }
+      await this.uploadImageFiles(files, { fromClipboard: false });
+    },
+
+    async uploadImageFiles(files, { fromClipboard = false } = {}) {
+      if (!files.length || !this.editingId || this.uploadingShots) return;
 
       this.uploadingShots = true;
       try {
+        const prepared = await this.prepareImageFiles(files, { fromClipboard });
+        if (!prepared) return;
+
         let updatedItem = null;
-        for (const file of files) {
+        for (const entry of prepared) {
           const fd = new FormData();
-          fd.append("files", file, file.name);
+          fd.append("files", entry.file, entry.file.name);
           const res = await fetch(`/api/admin/items/${this.editingId}/screenshots`, {
             method: "POST",
             body: fd,
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || `Upload failed for ${file.name}.`);
+          if (!res.ok) throw new Error(data.error || `Upload failed for ${entry.file.name}.`);
           updatedItem = data.item;
         }
         if (updatedItem) {
           this.upsertLocalItem(updatedItem);
-          this.startEdit(updatedItem);
-          this.flash(`Uploaded ${files.length} ${files.length === 1 ? "screenshot" : "screenshots"}.`);
+          this.syncScreenshotsFromItem(updatedItem);
+          const verb = fromClipboard ? "Pasted & uploaded" : "Uploaded";
+          this.flash(formatImageActionMessage(verb, prepared));
         }
       } catch (err) {
         this.flash(err.message || "Upload failed.", "error");
       } finally {
         this.uploadingShots = false;
-        event.target.value = "";
       }
     },
 
@@ -412,7 +687,7 @@ document.addEventListener("alpine:init", () => {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Could not delete screenshot.");
         this.upsertLocalItem(data.item);
-        this.startEdit(data.item);
+        this.syncScreenshotsFromItem(data.item);
         this.flash("Screenshot removed.");
       } catch (err) {
         this.flash(err.message || "Could not delete screenshot.", "error");

@@ -48,7 +48,7 @@ textarea {
   font: inherit;
 }
 
-.visually-hidden:where(:not(:focus-within, :active)) {
+.visually-hidden {
   position: absolute !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;
@@ -240,6 +240,11 @@ textarea:focus {
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--green-accent);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -456,8 +461,31 @@ textarea:focus {
   gap: 0.75rem;
 }
 
+.shots-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.upload-control {
+  position: relative;
+  display: inline-flex;
+}
+
 .upload-label {
   cursor: pointer;
+}
+
+.upload-control input:focus-visible + .upload-label {
+  outline: 3px solid var(--green-accent);
+  outline-offset: 2px;
+}
+
+.upload-control input:disabled + .upload-label {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .shot-list {

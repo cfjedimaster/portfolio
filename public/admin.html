@@ -261,24 +261,42 @@
               <div class="shots-header">
                 <div>
                   <h3>Screenshots</h3>
-                  <p class="muted small">PNG, JPEG, WebP, GIF, or AVIF (up to 4 MB each). Uploaded automatically on save.</p>
+                  <p class="muted small">PNG, JPEG, WebP, GIF, or AVIF (max 800×800, resized proportionally). Press ⌘V / Ctrl+V to paste an image.</p>
+                </div>
+                <div class="shots-actions">
+                  <div class="upload-control">
+                    <input
+                      id="staged-screenshots-input"
+                      type="file"
+                      class="visually-hidden staged-file-input"
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                      multiple
+                      :disabled="processingShots"
+                      @change="onStageFiles($event)"
+                    >
+                    <label for="staged-screenshots-input" class="btn btn-secondary btn-sm upload-label">
+                      <span x-text="processingShots ? 'Processing…' : '+ Add Images'"></span>
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    :disabled="processingShots"
+                    @click="pasteFromClipboard()"
+                  >
+                    Paste Image
+                  </button>
                 </div>
               </div>
 
-              <input
-                type="file"
-                class="staged-file-input"
-                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                multiple
-                @change="onStageFiles($event)"
-              >
+              <p class="muted small" x-show="stagedFiles.length === 0">No screenshots added yet. Choose files or paste one from your clipboard.</p>
 
               <div class="shot-list" x-show="stagedFiles.length > 0">
                 <template x-for="(entry, idx) in stagedFiles" :key="entry.key">
                   <div class="shot-item">
                     <img :src="entry.previewUrl" :alt="entry.file.name" class="shot-preview">
                     <div class="shot-fields">
-                      <span class="small mono" x-text="entry.file.name"></span>
+                      <span class="small mono" x-text="entry.dimensions ? entry.file.name + ' (' + entry.dimensions + ')' : entry.file.name"></span>
                       <input type="text" x-model="entry.caption" placeholder="Optional caption…">
                     </div>
                     <button type="button" class="btn btn-danger-ghost btn-xs" @click="removeStagedFile(idx)">Remove</button>
@@ -292,19 +310,32 @@
               <div class="shots-header">
                 <div>
                   <h3>Screenshots</h3>
-                  <p class="muted small">First image is used as the cover. Reorder or edit captions, then click Save Changes.</p>
+                  <p class="muted small">First image is used as the cover. Images larger than 800×800 are resized proportionally. Press ⌘V / Ctrl+V to paste an image.</p>
                 </div>
-                <label class="btn btn-secondary btn-sm upload-label">
-                  <span x-text="uploadingShots ? 'Uploading…' : '+ Upload Images'"></span>
-                  <input
-                    type="file"
-                    class="visually-hidden"
-                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                    multiple
+                <div class="shots-actions">
+                  <div class="upload-control">
+                    <input
+                      id="edit-screenshots-input"
+                      type="file"
+                      class="visually-hidden"
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                      multiple
+                      :disabled="uploadingShots"
+                      @change="uploadScreenshots($event)"
+                    >
+                    <label for="edit-screenshots-input" class="btn btn-secondary btn-sm upload-label">
+                      <span x-text="uploadingShots ? 'Uploading…' : '+ Upload Images'"></span>
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
                     :disabled="uploadingShots"
-                    @change="uploadScreenshots($event)"
+                    @click="pasteFromClipboard()"
                   >
-                </label>
+                    Paste Image
+                  </button>
+                </div>
               </div>
 
               <p class="muted small" x-show="form.screenshots.length === 0">No screenshots uploaded yet.</p>
