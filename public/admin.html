@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Admin — Raymond Camden</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <script defer src="/js/admin.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body>
+  <div class="admin-shell" x-data="adminApp" x-cloak>
+    <!-- Top Bar -->
+    <header class="admin-header">
+      <div class="admin-container header-row">
+        <div class="header-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1 class="header-title">Portfolio Admin</h1>
+        </div>
+        <div class="header-actions">
+          <a href="/" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">View Portfolio ↗</a>
+          <button type="button" class="btn btn-ghost" x-show="authenticated" @click="logout()">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Checking session -->
+    <main class="admin-container main-area" x-show="checkingSession">
+      <div class="panel centered-panel">
+        <p class="muted">Checking session…</p>
+      </div>
+    </main>
+
+    <!-- Login Gate -->
+    <main class="admin-container main-area" x-show="!checkingSession && !authenticated">
+      <section class="panel login-panel">
+        <h2>Sign In</h2>
+        <p class="muted">Enter your admin password to manage portfolio items and screenshots.</p>
+
+        <form class="stack" @submit.prevent="login()">
+          <div class="field">
+            <label for="admin-password">Password</label>
+            <input
+              id="admin-password"
+              type="password"
+              name="password"
+              x-model="password"
+              required
+              autocomplete="current-password"
+              data-error="login-password-error"
+              placeholder="Enter password"
+            >
+            <div id="login-password-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Please enter your password.
+            </div>
+          </div>
+
+          <p class="banner banner-error" role="alert" x-show="authError" x-text="authError"></p>
+
+          <button type="submit" class="btn btn-primary" :disabled="authBusy">
+            <span x-text="authBusy ? 'Signing in…' : 'Sign In'"></span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Authenticated Workspace -->
+    <main class="admin-container main-area" x-show="!checkingSession && authenticated">
+      <!-- Status Toast Banner -->
+      <div
+        class="banner"
+        :class="noticeType === 'error' ? 'banner-error' : 'banner-success'"
+        role="status"
+        x-show="notice"
+        x-text="notice"
+      ></div>
+
+      <div class="workspace-grid">
+        <!-- Left: Item List -->
+        <section class="panel list-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Projects</h2>
+              <p class="muted small" x-text="items.length + ' total'"></p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" @click="startCreate()">+ New Project</button>
+          </div>
+
+          <div class="list-controls">
+            <input
+              type="search"
+              x-model="searchQuery"
+              placeholder="Filter by name…"
+              aria-label="Filter projects by name"
+            >
+            <select x-model="filterCategory" aria-label="Filter by category">
+              <option value="All">All Categories</option>
+              <template x-for="cat in categories" :key="cat">
+                <option :value="cat" x-text="cat"></option>
+              </template>
+            </select>
+          </div>
+
+          <p class="muted small" x-show="loadingItems">Loading projects…</p>
+          <p class="muted small" x-show="!loadingItems && filteredItems.length === 0">No matching projects yet.</p>
+
+          <ul class="item-list" x-show="!loadingItems && filteredItems.length > 0">
+            <template x-for="item in filteredItems" :key="item.id">
+              <li class="item-row" :class="{ 'item-row-active': editingId === item.id }">
+                <button type="button" class="item-select" @click="startEdit(item)">
+                  <div class="item-thumb">
+                    <template x-if="item.screenshots.length > 0">
+                      <img :src="item.screenshots[0].url" :alt="item.name">
+                    </template>
+                    <template x-if="item.screenshots.length === 0">
+                      <span class="thumb-empty">No img</span>
+                    </template>
+                  </div>
+                  <div class="item-meta">
+                    <strong class="item-name" x-text="item.name"></strong>
+                    <span class="item-sub">
+                      <span class="tag" x-text="item.category"></span>
+                      <span class="mono" x-text="'/item/' + item.slug"></span>
+                    </span>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger-ghost btn-xs"
+                  @click="askDeleteItem(item)"
+                  :aria-label="'Delete ' + item.name"
+                >
+                  Delete
+                </button>
+              </li>
+            </template>
+          </ul>
+        </section>
+
+        <!-- Right: Create / Edit Form + Screenshot Manager -->
+        <section class="panel editor-panel">
+          <div class="panel-header">
+            <h2 x-text="editingId ? 'Edit Project' : 'New Project'"></h2>
+            <a
+              class="btn btn-secondary btn-sm"
+              x-show="editingId && form.slug"
+              :href="'/item/' + encodeURIComponent(form.slug)"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Live Page ↗
+            </a>
+          </div>
+
+          <form class="stack project-form" @submit.prevent="saveProject()">
+            <div class="form-row">
+              <div class="field">
+                <label for="item-name">Name</label>
+                <input
+                  id="item-name"
+                  type="text"
+                  name="name"
+                  x-model="form.name"
+                  @input="onNameInput()"
+                  required
+                  data-error="item-name-error"
+                  placeholder="NAGEL // GRID '84"
+                >
+                <div id="item-name-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter a project name.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="item-category">Category</label>
+                <select id="item-category" name="category" x-model="form.category" required data-error="item-category-error">
+                  <template x-for="cat in categories" :key="cat">
+                    <option :value="cat" x-text="cat"></option>
+                  </template>
+                </select>
+                <div id="item-category-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Choose a category.
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="item-link">Project URL</label>
+                <span id="item-link-hint" class="hint">Include https://</span>
+                <input
+                  id="item-link"
+                  type="url"
+                  name="link"
+                  x-model="form.link"
+                  required
+                  aria-describedby="item-link-hint"
+                  data-error="item-link-error"
+                  placeholder="https://example.com"
+                >
+                <div id="item-link-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter a valid URL starting with http:// or https://.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="item-slug">URL Slug</label>
+                <span id="item-slug-hint" class="hint">Used for /item/&lt;slug&gt; share links</span>
+                <input
+                  id="item-slug"
+                  type="text"
+                  name="slug"
+                  x-model="form.slug"
+                  @input="slugTouched = true"
+                  pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                  aria-describedby="item-slug-hint"
+                  data-error="item-slug-error"
+                  placeholder="nagel-grid-84"
+                >
+                <div id="item-slug-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Use lowercase letters, numbers, and hyphens only.
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="item-source">Source Repo URL <span class="muted small">(optional)</span></label>
+              <span id="item-source-hint" class="hint">Link to the Git repository, if public</span>
+              <input
+                id="item-source"
+                type="url"
+                name="source"
+                x-model="form.source"
+                aria-describedby="item-source-hint"
+                data-error="item-source-error"
+                placeholder="https://github.com/cfjedimaster/..."
+              >
+              <div id="item-source-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span> Enter a valid URL starting with http:// or https://.
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="item-description">Short Description</label>
+              <textarea
+                id="item-description"
+                name="description"
+                rows="4"
+                x-model="form.description"
+                required
+                data-error="item-description-error"
+                placeholder="What is this project and why is it fun or useful?"
+              ></textarea>
+              <div id="item-description-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span> Enter a short description.
+              </div>
+            </div>
+
+            <!-- Staged screenshots when creating a brand new project -->
+            <div class="shots-box" x-show="!editingId">
+              <div class="shots-header">
+                <div>
+                  <h3>Screenshots</h3>
+                  <p class="muted small">PNG, JPEG, WebP, GIF, or AVIF (up to 4 MB each). Uploaded automatically on save.</p>
+                </div>
+              </div>
+
+              <input
+                type="file"
+                class="staged-file-input"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                multiple
+                @change="onStageFiles($event)"
+              >
+
+              <div class="shot-list" x-show="stagedFiles.length > 0">
+                <template x-for="(entry, idx) in stagedFiles" :key="entry.key">
+                  <div class="shot-item">
+                    <img :src="entry.previewUrl" :alt="entry.file.name" class="shot-preview">
+                    <div class="shot-fields">
+                      <span class="small mono" x-text="entry.file.name"></span>
+                      <input type="text" x-model="entry.caption" placeholder="Optional caption…">
+                    </div>
+                    <button type="button" class="btn btn-danger-ghost btn-xs" @click="removeStagedFile(idx)">Remove</button>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Existing screenshots manager when editing -->
+            <div class="shots-box" x-show="editingId">
+              <div class="shots-header">
+                <div>
+                  <h3>Screenshots</h3>
+                  <p class="muted small">First image is used as the cover. Reorder or edit captions, then click Save Changes.</p>
+                </div>
+                <label class="btn btn-secondary btn-sm upload-label">
+                  <span x-text="uploadingShots ? 'Uploading…' : '+ Upload Images'"></span>
+                  <input
+                    type="file"
+                    class="visually-hidden"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                    multiple
+                    :disabled="uploadingShots"
+                    @change="uploadScreenshots($event)"
+                  >
+                </label>
+              </div>
+
+              <p class="muted small" x-show="form.screenshots.length === 0">No screenshots uploaded yet.</p>
+
+              <div class="shot-list" x-show="form.screenshots.length > 0">
+                <template x-for="(shot, idx) in form.screenshots" :key="shot.id">
+                  <div class="shot-item">
+                    <img :src="shot.url" :alt="shot.caption || form.name" class="shot-preview">
+                    <div class="shot-fields">
+                      <span class="small muted" x-text="idx === 0 ? 'Cover image' : 'Image ' + (idx + 1)"></span>
+                      <input type="text" x-model="shot.caption" placeholder="Optional caption…">
+                    </div>
+                    <div class="shot-controls">
+                      <button type="button" class="btn btn-ghost btn-xs" :disabled="idx === 0" @click="moveShot(idx, -1)" aria-label="Move up">↑</button>
+                      <button type="button" class="btn btn-ghost btn-xs" :disabled="idx === form.screenshots.length - 1" @click="moveShot(idx, 1)" aria-label="Move down">↓</button>
+                      <button type="button" class="btn btn-danger-ghost btn-xs" @click="deleteScreenshot(shot.id)">Remove</button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary" :disabled="saving">
+                <span x-text="saving ? 'Saving…' : (editingId ? 'Save Changes' : 'Create Project')"></span>
+              </button>
+              <button type="button" class="btn btn-ghost" @click="startCreate()" x-show="editingId">
+                Cancel / New Project
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- Native Delete Confirmation Dialog -->
+    <dialog class="confirm-dialog" closedby="any" aria-labelledby="confirm-delete-title">
+      <div class="dialog-inner">
+        <h3 id="confirm-delete-title">Delete Project?</h3>
+        <p class="muted">
+          This will permanently remove <strong x-text="pendingDelete ? pendingDelete.name : ''"></strong> and all of its screenshots.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" @click="closeDeleteDialog()">Cancel</button>
+          <button type="button" class="btn btn-danger" :disabled="deleting" @click="confirmDeleteItem()">
+            <span x-text="deleting ? 'Deleting…' : 'Delete Permanently'"></span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</body>
+</html>

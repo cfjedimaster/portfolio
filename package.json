@@ -1,0 +1,16 @@
+{
+  "name": "raymondcamden-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "db:migrate": "netlify database migrations apply",
+    "seed": "node scripts/seed.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^7.0.0"
+  }
+}

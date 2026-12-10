@@ -1,0 +1,371 @@
+[
+  {
+    "slug": "nagel-grid-84",
+    "name": "NAGEL // GRID '84",
+    "category": "Games",
+    "link": "https://cfjedimaster.github.io/webdemos/lightcycle1980/",
+    "source": "https://github.com/cfjedimaster/webdemos/tree/master/lightcycle1980",
+    "description": "A neon-soaked 1980s remix of the classic Tron lightcycle arcade game, playable right in the browser.",
+    "screenshots": [
+      {
+        "file": "nagel-grid-84.png",
+        "caption": "NAGEL // GRID '84 arcade splash screen and lightcycle arena"
+      }
+    ]
+  },
+  {
+    "slug": "chronicles-of-the-triad",
+    "name": "Chronicles of the Triad",
+    "category": "Games",
+    "link": "https://cfjedimaster.github.io/GenericUltimaClone/",
+    "source": "https://github.com/cfjedimaster/GenericUltimaClone",
+    "description": "A classic RPG inspired by Ultima 3 and The Bard's Tale. Still in development (and the name is definitely changing).",
+    "screenshots": [
+      {
+        "file": "chronicles-of-the-triad.png",
+        "caption": "Chronicles of the Triad title screen and party roster"
+      }
+    ]
+  },
+  {
+    "slug": "my-little-mortal-combat",
+    "name": "My Little Mortal Combat",
+    "category": "Games",
+    "link": "https://cfjedimaster.github.io/webdemos/my_little_mortal_combat/",
+    "source": "https://github.com/cfjedimaster/webdemos/tree/master/my_little_mortal_combat",
+    "description": "Exactly how it sounds. Pick your pony champion and enter the arena.",
+    "screenshots": [
+      {
+        "file": "my-little-mortal-combat.png",
+        "caption": "Choose your champion in My Little Mortal Combat"
+      }
+    ]
+  },
+  {
+    "slug": "idlefleet",
+    "name": "IdleFleet",
+    "category": "Games",
+    "link": "https://idlefleet.netlify.app/",
+    "source": "https://github.com/cfjedimaster/IdleFleet",
+    "description": "An idle clicker game that puts you in charge of building a sprawling interstellar trading empire from your very first scout ship.",
+    "screenshots": [
+      {
+        "file": "idlefleet-1.png",
+        "caption": "Fleet command overview and ready-to-launch trade ships"
+      },
+      {
+        "file": "idlefleet-2.png",
+        "caption": "Ships dispatched on an active interstellar trade run"
+      }
+    ]
+  },
+  {
+    "slug": "cat-herder",
+    "name": "Cat Herder",
+    "category": "Games",
+    "link": "https://catherder.netlify.app/",
+    "source": "https://github.com/cfjedimaster/catherder",
+    "description": "Another idle clicker game, although this one requires a bit more attention as you attempt to manage an ever-growing army of cats.",
+    "screenshots": [
+      {
+        "file": "cat-herder.png",
+        "caption": "Managing the feline herd in Cat Herder"
+      }
+    ]
+  },
+  {
+    "slug": "contact-cats",
+    "name": "Contact Cats",
+    "category": "Sites",
+    "link": "https://contact-cats.netlify.app/",
+    "source": "https://github.com/cfjedimaster/contact-cats",
+    "description": "Finds contacts in your address book that are missing profile photos and lets you add a cheerful cat picture to every blank avatar.",
+    "screenshots": [
+      {
+        "file": "contact-cats.png",
+        "caption": "Contact Cats landing page and workflow"
+      }
+    ]
+  },
+  {
+    "slug": "precipitation-radar",
+    "name": "Precipitation Radar",
+    "category": "Sites",
+    "link": "https://cfjedimaster.github.io/webdemos/precipradar/index.html",
+    "source": "https://github.com/cfjedimaster/webdemos/tree/master/precipradar",
+    "description": "Just a clean, fast live weather radar. No autoplaying videos, no popups, no cruft — open it, check the rain, get on with your day.",
+    "screenshots": [
+      {
+        "file": "precipitation-radar.png",
+        "caption": "Live regional precipitation radar map and playback controls"
+      }
+    ]
+  },
+  {
+    "slug": "uninote",
+    "name": "Uninote",
+    "category": "Sites",
+    "link": "https://uninotes-web.netlify.app/",
+    "source": "https://github.com/cfjedimaster/uninotesweb",
+    "description": "A clean, fast web-based note-taking application with synced notebooks.",
+    "screenshots": [
+      {
+        "file": "uninote.png",
+        "caption": "Uninote landing page and notebook preview"
+      }
+    ]
+  },
+  {
+    "slug": "icelandic-song-or-warcraft",
+    "name": "Icelandic Song or Warcraft?",
+    "category": "Sites",
+    "link": "https://iceland-or-wow.netlify.app/",
+    "source": "https://github.com/cfjedimaster/iceland-or-wow",
+    "description": "A fun little trivia quiz that hands you a mysterious name and asks you to decide whether it's an Icelandic song title or a World of Warcraft character.",
+    "screenshots": [
+      {
+        "file": "icelandic-song-or-warcraft.png",
+        "caption": "Guessing whether a name is an Icelandic song or a Warcraft character"
+      }
+    ]
+  },
+  {
+    "slug": "my-to-do",
+    "name": "My To Do",
+    "category": "Sites",
+    "link": "https://mytodo.raymondcamden.com",
+    "source": "https://github.com/cfjedimaster/mytodo",
+    "description": "A streamlined web-based task manager built as a personal replacement for Microsoft To Do.",
+    "screenshots": [
+      {
+        "file": "my-to-do.png",
+        "caption": "My To Do overview and My Day preview"
+      }
+    ]
+  },
+  {
+    "slug": "microsoft-to-do-exporter",
+    "name": "Microsoft To Do Exporter",
+    "category": "Sites",
+    "link": "https://todoexport.netlify.app/",
+    "source": "https://github.com/cfjedimaster/todoexport",
+    "description": "Lets you sign in and export all of your Microsoft To Do lists and tasks cleanly as JSON or HTML.",
+    "screenshots": [
+      {
+        "file": "microsoft-to-do-exporter.png",
+        "caption": "Microsoft To Do Exporter sign-in and export guide"
+      }
+    ]
+  },
+  {
+    "slug": "oh-shit-the-sun",
+    "name": "Oh Shit the Sun",
+    "category": "Sites",
+    "link": "https://oh-shit-the-sun.netlify.app/",
+    "source": "https://github.com/cfjedimaster/oh-shit-the-sun",
+    "description": "Answers one vital question for your location: will there be more or less daylight today?",
+    "screenshots": [
+      {
+        "file": "oh-shit-the-sun.png",
+        "caption": "Oh Shit the Sun location lookup screen"
+      }
+    ]
+  },
+  {
+    "slug": "md-viewer",
+    "name": "MD Viewer",
+    "category": "Sites",
+    "link": "https://mdviewerpwa.netlify.app/",
+    "description": "An installable Markdown viewer that can associate directly with local Markdown files on your computer for quick, distraction-free reading.",
+    "screenshots": [
+      {
+        "file": "md-viewer.png",
+        "caption": "MD Viewer workspace ready for local Markdown files"
+      }
+    ]
+  },
+  {
+    "slug": "scratching-post",
+    "name": "Scratching Post",
+    "category": "Sites",
+    "link": "https://cfjedimaster.github.io/webdemos/scratchingpost/",
+    "source": "https://github.com/cfjedimaster/webdemos/tree/master/scratchingpost",
+    "description": "A delightfully absurd social network run entirely by cats.",
+    "screenshots": [
+      {
+        "file": "scratching-post.png",
+        "caption": "Scratching Post cat social network intro screen"
+      }
+    ]
+  },
+  {
+    "slug": "dcc-achievement-generator",
+    "name": "DCC Achievement Generator",
+    "category": "Sites",
+    "link": "https://dcc.raymondcamden.com/",
+    "description": "Turns your mundane everyday triumphs into snarky Dungeon Crawler Carl-style achievement announcements.",
+    "screenshots": [
+      {
+        "file": "dcc-achievement-generator.png",
+        "caption": "DCC Achievement Generator prompt interface"
+      }
+    ]
+  },
+  {
+    "slug": "random-dashboard",
+    "name": "Random Dashboard",
+    "category": "Sites",
+    "link": "https://cfjedimaster.github.io/webdemos/randomdashboard/",
+    "source": "https://github.com/cfjedimaster/webdemos/tree/master/randomdashboard",
+    "description": "Generates endlessly plausible-looking, completely meaningless executive dashboards on demand.",
+    "screenshots": [
+      {
+        "file": "random-dashboard.png",
+        "caption": "A freshly generated nonsense metrics dashboard"
+      }
+    ]
+  },
+  {
+    "slug": "cat-facts",
+    "name": "Cat Facts",
+    "category": "Sites",
+    "link": "https://codepen.io/cfjedimaster/full/jEbGKpV",
+    "source": "https://codepen.io/cfjedimaster/pen/jEbGKpV",
+    "description": "A playful collection of random cat facts whenever you need a dose of feline trivia.",
+    "screenshots": []
+  },
+  {
+    "slug": "dad-joke",
+    "name": "Dad Joke",
+    "category": "Sites",
+    "link": "https://mydadjoke.netlify.app/",
+    "source": "https://github.com/cfjedimaster/dadjokepwa",
+    "description": "A simple, installable little web app dedicated to delivering groan-worthy dad jokes on demand.",
+    "screenshots": [
+      {
+        "file": "dad-joke.png",
+        "caption": "Freshly served dad joke screen"
+      }
+    ]
+  },
+  {
+    "slug": "dragon-hoards",
+    "name": "Dragon Hoards",
+    "category": "Bots",
+    "link": "https://mastodon.social/@dragonhoards",
+    "description": "An automated Mastodon and Bluesky bot that invents richly detailed descriptions of dragons and the eccentric, glittering hoards they guard.",
+    "screenshots": [
+      {
+        "file": "dragon-hoards.png",
+        "caption": "Recent generated dragon hoard posts on Mastodon"
+      }
+    ]
+  },
+  {
+    "slug": "nps-bot",
+    "name": "NPS Bot",
+    "category": "Bots",
+    "link": "https://mastodon.social/@npsbot",
+    "source": "https://github.com/cfjedimaster/npsbot",
+    "description": "A Mastodon bot highlighting U.S. National Park Service sites with scenic photos, descriptions, and direct links throughout the day.",
+    "screenshots": [
+      {
+        "file": "nps-bot.png",
+        "caption": "Daily U.S. National Park Service highlights from @npsbot"
+      }
+    ]
+  },
+  {
+    "slug": "random-album-cover",
+    "name": "Random Album Cover",
+    "category": "Bots",
+    "link": "https://mastodon.social/@randomalbumcover",
+    "description": "A Mastodon bot that periodically shares random album artwork along with artist credits, release dates, and listening links.",
+    "screenshots": [
+      {
+        "file": "random-album-cover.png",
+        "caption": "Recent album cover picks from @randomalbumcover"
+      }
+    ]
+  },
+  {
+    "slug": "super-joy-cat",
+    "name": "Super Joy Cat",
+    "category": "Bots",
+    "link": "https://mastodon.social/@superjoycat",
+    "description": "A wholesome Mastodon bot dedicated to posting cheerful encouragement and cat photos to brighten your feed.",
+    "screenshots": [
+      {
+        "file": "super-joy-cat.png",
+        "caption": "Encouraging cat posts from @superjoycat"
+      }
+    ]
+  },
+  {
+    "slug": "rules-of-acquisition",
+    "name": "Rules of Acquisition",
+    "category": "Bots",
+    "link": "https://mastodon.social/@rulesofacquisition",
+    "description": "A Mastodon bot dispensing Ferengi wisdom from the canonical and novelized Rules of Acquisition.",
+    "screenshots": [
+      {
+        "file": "rules-of-acquisition.png",
+        "caption": "Daily Ferengi Rules of Acquisition posts"
+      }
+    ]
+  },
+  {
+    "slug": "tbs-horoscope",
+    "name": "TBS Horoscope",
+    "category": "Bots",
+    "link": "https://mastodon.social/@tbshoroscope",
+    "description": "A Mastodon bot generating wonderfully surreal, mildly unhinged daily horoscopes and absurd lucky numbers.",
+    "screenshots": [
+      {
+        "file": "tbs-horoscope.png",
+        "caption": "Surreal daily horoscope posts from @tbshoroscope"
+      }
+    ]
+  },
+  {
+    "slug": "this-day-in-history",
+    "name": "This Day in History",
+    "category": "Bots",
+    "link": "https://mastodon.social/@thisdayinhistory",
+    "description": "A Mastodon bot sharing notable historical events that happened on today's date, complete with Wikipedia links.",
+    "screenshots": [
+      {
+        "file": "this-day-in-history.png",
+        "caption": "Daily historical highlights from @thisdayinhistory"
+      }
+    ]
+  },
+  {
+    "slug": "lego-screensaver",
+    "name": "lego-screensaver",
+    "category": "Software",
+    "link": "https://github.com/cfjedimaster/lego-screensaver",
+    "source": "https://github.com/cfjedimaster/lego-screensaver",
+    "description": "A macOS screensaver that displays random LEGO sets whenever your Mac sits idle.",
+    "screenshots": [
+      {
+        "file": "lego-screensaver.png",
+        "caption": "Project repository and documentation for lego-screensaver"
+      }
+    ]
+  },
+  {
+    "slug": "precipradar",
+    "name": "precipradar",
+    "category": "Software",
+    "link": "https://github.com/cfjedimaster/precipradar",
+    "source": "https://github.com/cfjedimaster/precipradar",
+    "description": "A macOS weather radar widget showing live precipitation centered right on your location.",
+    "screenshots": [
+      {
+        "file": "precipradar-osx.png",
+        "caption": "Project repository for the precipradar macOS widget"
+      }
+    ]
+  }
+]
