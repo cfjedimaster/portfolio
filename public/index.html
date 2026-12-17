@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Raymond Camden — Portfolio</title>
   <meta name="description" content="Games, bots, software, and curious little web experiments by Raymond Camden.">
+  <link rel="preconnect" href="https://res.cloudinary.com">
   <link rel="stylesheet" href="/css/styles.css">
+  <script defer src="/js/cloudinary.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
@@ -98,7 +100,12 @@
               >
                 <template x-if="spotlightItem && spotlightItem.screenshots.length > 0">
                   <img
-                    :src="spotlightItem.screenshots[0].url"
+                    :src="thumbUrl(spotlightItem.screenshots[0].url, 'spotlight')"
+                    :srcset="thumbSrcSet(spotlightItem.screenshots[0].url, 'spotlight')"
+                    sizes="(min-width: 1024px) 555px, 90vw"
+                    width="640"
+                    height="400"
+                    fetchpriority="high"
                     :alt="spotlightItem.screenshots[0].caption || spotlightItem.name"
                     class="shot-img"
                   >
@@ -180,9 +187,14 @@
                   <div class="card-media">
                     <template x-if="item.screenshots.length > 0">
                       <img
-                        :src="item.screenshots[0].url"
-                        :alt="item.screenshots[0].caption || item.name"
+                        :src="thumbUrl(item.screenshots[0].url, 'card')"
+                        :srcset="thumbSrcSet(item.screenshots[0].url, 'card')"
+                        sizes="(min-width: 1024px) 320px, (min-width: 640px) calc(50vw - 4.5rem), calc(100vw - 4rem)"
+                        width="400"
+                        height="250"
                         loading="lazy"
+                        decoding="async"
+                        :alt="item.screenshots[0].caption || item.name"
                         class="shot-img"
                       >
                     </template>
@@ -292,7 +304,17 @@
               :aria-label="'View screenshot ' + (idx + 1)"
               :aria-current="idx === selectedShotIndex ? 'true' : 'false'"
             >
-              <img :src="shot.url" :alt="shot.caption || selectedItem.name" class="shot-img">
+              <img
+                :src="thumbUrl(shot.url, 'strip')"
+                :srcset="thumbSrcSet(shot.url, 'strip')"
+                sizes="(min-width: 640px) 230px, 30vw"
+                width="320"
+                height="180"
+                loading="lazy"
+                decoding="async"
+                :alt="shot.caption || selectedItem.name"
+                class="shot-img"
+              >
             </button>
           </template>
         </div>

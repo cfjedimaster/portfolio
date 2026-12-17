@@ -3,7 +3,10 @@ import { getDatabase } from "@netlify/database";
 import { getScreenshotsStore } from "../lib/blobs.ts";
 
 export default async (req: Request, context: Context) => {
-  const id = Number(context.params.id);
+  const rawId =
+    context.params?.id ||
+    new URL(req.url).pathname.match(/^\/api\/images\/([^/]+)\/?$/)?.[1];
+  const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) {
     return new Response("Invalid image id", { status: 400 });
   }

@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portfolio Admin — Raymond Camden</title>
+  <link rel="preconnect" href="https://res.cloudinary.com">
   <link rel="stylesheet" href="/css/admin.css">
+  <script defer src="/js/cloudinary.js"></script>
   <script defer src="/js/admin.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
@@ -110,7 +112,14 @@
                 <button type="button" class="item-select" @click="startEdit(item)">
                   <div class="item-thumb">
                     <template x-if="item.screenshots.length > 0">
-                      <img :src="item.screenshots[0].url" :alt="item.name">
+                      <img
+                        :src="thumbUrl(item.screenshots[0].url, 'adminList')"
+                        width="120"
+                        height="80"
+                        loading="lazy"
+                        decoding="async"
+                        :alt="item.name"
+                      >
                     </template>
                     <template x-if="item.screenshots.length === 0">
                       <span class="thumb-empty">No img</span>
@@ -343,7 +352,15 @@
               <div class="shot-list" x-show="form.screenshots.length > 0">
                 <template x-for="(shot, idx) in form.screenshots" :key="shot.id">
                   <div class="shot-item">
-                    <img :src="shot.url" :alt="shot.caption || form.name" class="shot-preview">
+                    <img
+                      :src="thumbUrl(shot.url, 'adminPreview')"
+                      width="192"
+                      height="120"
+                      loading="lazy"
+                      decoding="async"
+                      :alt="shot.caption || form.name"
+                      class="shot-preview"
+                    >
                     <div class="shot-fields">
                       <span class="small muted" x-text="idx === 0 ? 'Cover image' : 'Image ' + (idx + 1)"></span>
                       <input type="text" x-model="shot.caption" placeholder="Optional caption…">

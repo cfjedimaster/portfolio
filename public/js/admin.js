@@ -264,6 +264,10 @@ document.addEventListener("alpine:init", () => {
       }, 4500);
     },
 
+    thumbUrl(url, preset = "adminList") {
+      return window.PortfolioThumbs ? window.PortfolioThumbs.url(url, preset) : url;
+    },
+
     async checkSession() {
       this.checkingSession = true;
       try {

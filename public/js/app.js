@@ -162,6 +162,14 @@ document.addEventListener("alpine:init", () => {
       return `${this.categoryIcon(cat)} ${cat}`;
     },
 
+    thumbUrl(url, preset = "card") {
+      return window.PortfolioThumbs ? window.PortfolioThumbs.url(url, preset) : url;
+    },
+
+    thumbSrcSet(url, preset = "card") {
+      return window.PortfolioThumbs ? window.PortfolioThumbs.srcSet(url, preset) : null;
+    },
+
     rollSpotlight() {
       if (this.items.length <= 1) return;
       this.isRolling = false;
